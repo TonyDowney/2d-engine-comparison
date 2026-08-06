@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Godot vs Phaser vs Construct 3: choosing a 2D engine in 2026</title>
+<meta name="description" content="An honest comparison of Godot 4.7, Phaser 4 and Construct 3 for a new 2D game project — including the axis most comparisons skip: how well each one works with an AI coding agent.">
+<meta property="og:title" content="Godot vs Phaser vs Construct 3: choosing a 2D engine in 2026">
+<meta property="og:description" content="Three good engines, three different answers to 'who on your team can do what' — and a hands-on test of how each behaves with an AI coding agent.">
+<meta property="og:type" content="article">
+<style>
+:root{
+  --paper:#fdfcf9; --panel:#f5f0e6; --panel2:#efe9dd; --ink:#241f16; --muted:#5f584c;
+  --rule:#d8d3c8; --godot:#4a6b45; --phaser:#8a5a2b; --construct:#3f5f7a;
+  --bad:#8f2f2f; --good:#3f6b4a; --warn:#a8701f; --accent:#7a3b1d;
+}
+@media (prefers-color-scheme: dark){
+  :root{--paper:#171410; --panel:#211d17; --panel2:#1c1913; --ink:#ece5d8; --muted:#a49c8d;
+        --rule:#3d3830; --godot:#8fbd85; --phaser:#d99a5f; --construct:#8fb4d4;
+        --bad:#e08585; --good:#8fc9a3; --warn:#e0b070; --accent:#e0a074;}
+}
+:root[data-theme="dark"]{
+  --paper:#171410; --panel:#211d17; --panel2:#1c1913; --ink:#ece5d8; --muted:#a49c8d;
+  --rule:#3d3830; --godot:#8fbd85; --phaser:#d99a5f; --construct:#8fb4d4;
+  --bad:#e08585; --good:#8fc9a3; --warn:#e0b070; --accent:#e0a074;
+}
+:root[data-theme="light"]{
+  --paper:#fdfcf9; --panel:#f5f0e6; --panel2:#efe9dd; --ink:#241f16; --muted:#5f584c;
+  --rule:#d8d3c8; --godot:#4a6b45; --phaser:#8a5a2b; --construct:#3f5f7a;
+  --bad:#8f2f2f; --good:#3f6b4a; --warn:#a8701f; --accent:#7a3b1d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:18px;line-height:1.62;}
+.wrap{max-width:53rem;margin:0 auto;padding:3.5rem 1.25rem 6rem}
+header.mast{border-bottom:1px solid var(--rule);padding-bottom:1.6rem;margin-bottom:2.2rem}
+.kicker{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,sans-serif;
+  font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin:0 0 .9rem}
+h1{font-size:2.35rem;line-height:1.18;margin:0 0 .7rem;letter-spacing:-.015em}
+.standfirst{font-size:1.16rem;color:var(--muted);margin:0 0 1.1rem}
+.byline{font-family:system-ui,-apple-system,sans-serif;font-size:.82rem;color:var(--muted);margin:0}
+h2{font-size:1.5rem;margin:3rem 0 .3rem;letter-spacing:-.01em;line-height:1.25}
+h2+.dek{color:var(--muted);margin:0 0 1.2rem;font-size:1.02rem}
+h3{font-size:1.13rem;margin:2rem 0 .5rem;
+  font-family:system-ui,-apple-system,sans-serif;letter-spacing:-.005em}
+p{margin:0 0 1.15rem}
+a{color:var(--accent)}
+strong{font-weight:700}
+.lede{font-size:1.16rem}
+.lede strong{box-shadow:inset 0 -.5em 0 rgba(224,160,116,.22)}
+blockquote{margin:1.8rem 0;padding:1rem 1.4rem;border-left:3px solid var(--accent);
+  background:var(--panel);border-radius:0 6px 6px 0;font-size:1.05rem}
+blockquote p:last-child{margin:0}
+.tablewrap{overflow-x:auto;margin:1.6rem 0;
+  border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;
+  font-family:system-ui,-apple-system,"Segoe UI",Helvetica,sans-serif;font-size:.87rem}
+th,td{padding:.65rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{background:var(--panel2);font-size:.78rem;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+@media (prefers-color-scheme:dark){tbody tr:nth-child(even){background:rgba(255,255,255,.02)}}
+td.g{color:var(--good);font-weight:600}
+td.b{color:var(--bad);font-weight:600}
+td.w{color:var(--warn);font-weight:600}
+th.godot,td.godot{border-left:3px solid var(--godot)}
+th.phaser,td.phaser{border-left:3px solid var(--phaser)}
+th.construct,td.construct{border-left:3px solid var(--construct)}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.84em;
+  background:var(--panel2);padding:.1em .35em;border-radius:3px}
+.callout{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;
+  padding:1.15rem 1.35rem;margin:1.8rem 0}
+.callout h3{margin-top:0}
+.callout.warn{border-color:var(--bad);background:rgba(143,47,47,.05)}
+.pill{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;padding:.2em .6em;border-radius:99px;
+  color:#fff;vertical-align:.12em}
+.pill.godot{background:var(--godot)} .pill.phaser{background:var(--phaser)}
+.pill.construct{background:var(--construct)}
+ul,ol{margin:0 0 1.15rem;padding-left:1.35rem}
+li{margin:.35rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:3rem 0}
+footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);
+  font-family:system-ui,sans-serif;font-size:.84rem;color:var(--muted)}
+.disclosure{font-size:.84rem;color:var(--muted);font-family:system-ui,sans-serif}
+@media (max-width:640px){
+  body{font-size:17px} h1{font-size:1.85rem} .wrap{padding:2.2rem 1rem 4rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="kicker">Choosing a 2D engine</p>
+  <h1>Godot vs Phaser vs Construct&nbsp;3</h1>
+  <p class="standfirst">Three good engines that disagree about who on your team is allowed to do the
+  work — and one axis most comparisons still skip: what happens when an AI agent writes the code.</p>
+  <p class="byline">Last updated 5 August 2026 · Godot 4.7.1-stable · Phaser 4.2.1 · Construct 3 r466.2</p>
+</header>
+
+<p class="lede">Most engine comparisons answer a question nobody has. They rank features. But if
+you are starting a new 2D project, you have almost certainly already accepted that all three of
+these engines can render a sprite, play a sound and ship to a browser. <strong>The real question is
+which parts of the work each engine takes away from which person</strong> — and, increasingly, from
+which machine.</p>
+
+<p>This is a comparison for that decision. It assumes a small team or a solo developer starting
+fresh, targeting 2D, probably shipping to the web and possibly to mobile. It is not a migration
+guide. And it takes seriously something that has changed the calculus in the last two years: a
+lot of game code is now written by AI agents, and <strong>the three engines are not remotely equal
+on that axis.</strong></p>
+
+<h2>The short version</h2>
+<p class="dek">If you read nothing else.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr>
+  <th>&nbsp;</th>
+  <th class="godot">Godot 4.7</th>
+  <th class="phaser">Phaser 4</th>
+  <th class="construct">Construct 3</th>
+</tr></thead>
+<tbody>
+<tr><td><strong>What it is</strong></td>
+  <td class="godot">A full engine with an editor and its own language</td>
+  <td class="phaser">A JavaScript library. No editor in the free product</td>
+  <td class="construct">A browser-based visual editor. Logic is built from event sheets</td></tr>
+<tr><td><strong>You should pick it if</strong></td>
+  <td class="godot">You want one tool that does everything and you are willing to learn GDScript</td>
+  <td class="phaser">You are already a web developer and want the game to be a web app</td>
+  <td class="construct">Someone on the team does not write code and must still build the game</td></tr>
+<tr><td><strong>Price</strong></td>
+  <td class="godot g">Free, MIT</td>
+  <td class="phaser g">Free, MIT</td>
+  <td class="construct w">Subscription — see below</td></tr>
+<tr><td><strong>Non-programmer can build a level</strong></td>
+  <td class="godot w">Mostly</td>
+  <td class="phaser b">No</td>
+  <td class="construct g">Yes — this is the whole point</td></tr>
+<tr><td><strong>AI agent can work unsupervised</strong></td>
+  <td class="godot g">Largely</td>
+  <td class="phaser g">Yes</td>
+  <td class="construct b">Partly — see the gate below</td></tr>
+<tr><td><strong>Biggest catch</strong></td>
+  <td class="godot">Web export is heavy; console needs a paid partner</td>
+  <td class="phaser">You build your own editor, or you do without one</td>
+  <td class="construct">No command-line build, at any price</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>1. They are not competing for the same job</h2>
+<p class="dek">The most common mistake is treating this as a ranking.</p>
+
+<p><strong>Godot</strong> is a general-purpose engine. You get a scene editor, a node system, an
+animation editor, physics, a debugger and a language designed for the engine. It is MIT-licensed
+with no revenue share, and its project files are plain text that Git can merge. It is the closest
+of the three to "the default answer" for a new 2D project, and that is mostly deserved.</p>
+
+<p><strong>Phaser</strong> is a JavaScript game framework. There is no editor in the free product —
+you place objects by writing coordinates. In exchange you get something the other two cannot match:
+your game is a web page. It builds with the tools you already use, deploys to a CDN, and the whole
+bundle can be under a megabyte. If your team already ships web software, Phaser is not a new
+ecosystem. It is a library you <code>npm install</code>.</p>
+
+<p><strong>Construct 3</strong> is the odd one out and the most misunderstood. It is a visual editor
+in which game logic is built as <em>event sheets</em> — rows of conditions and actions, read top to
+bottom. The point is not that it is easier. The point is that <strong>a person who does not write
+code can build and change a real game in it, alone, without waiting for a programmer.</strong> No
+other engine here does that. Construct has shipped commercial titles — <em>Hypnospace Outlaw</em>,
+<em>Mighty Goose</em>, <em>Moonstone Island</em>, <em>Small Saga</em> — several to console. The
+"toy engine" reputation is wrong and worth discarding before you evaluate it.</p>
+
+<blockquote><p>Pick the engine that matches the <em>shape of your team</em>, not the one that wins a
+feature table. A feature you cannot reach because the only person who can use it is busy is not a
+feature you have.</p></blockquote>
+
+<h2>2. The axis most tables skip: who can do what</h2>
+<p class="dek">Run one ordinary task through each engine and the differences stop being abstract.</p>
+
+<p>Take a task any 2D game needs constantly: <em>place a decorative object in the world, give it an
+animation, adjust how it moves, and see the result.</em> Here is who does each step.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr>
+  <th>Step</th><th class="godot">Godot</th><th class="phaser">Phaser</th><th class="construct">Construct 3</th>
+</tr></thead>
+<tbody>
+<tr><td>Draw the art</td><td class="godot">Outside the engine</td><td class="phaser">Outside the engine</td><td class="construct">Outside, or in its built-in raster editor</td></tr>
+<tr><td>Place it in the scene</td><td class="godot g">Drag it in the editor</td><td class="phaser b">Write coordinates in code</td><td class="construct g">Drag it in the editor</td></tr>
+<tr><td>Set up the animation</td><td class="godot g">Animation editor</td><td class="phaser b">Define frames in code</td><td class="construct g">Animation editor</td></tr>
+<tr><td>Tune how it moves</td><td class="godot w">Editable if a programmer exposed the value</td><td class="phaser b">Edit the code</td><td class="construct g">Behaviour properties in a panel</td></tr>
+<tr><td>Run it and look</td><td class="godot g">One key</td><td class="phaser g">Reload the page</td><td class="construct g">One key</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<h3>The failure mode here is omission, and omission is invisible</h3>
+<p style="margin-bottom:0">In an engine without a designer-facing editor, every value a
+non-programmer can adjust exists <em>because a programmer thought to expose it</em>. The designer
+cannot tell the difference between a value that is not adjustable and a value nobody remembered to
+expose. They do not file a bug. They just stop asking — and you lose the iteration you were counting
+on without ever seeing it happen.</p>
+</div>
+
+<p>Godot sits in the middle, and the nuance matters. It has a real editor, so most of the loop stays
+with the designer. But a handful of authoring surfaces that Construct provides per-frame — a
+per-frame origin point, a collision shape that changes with the frame, named attachment points on a
+frame — are <strong>absent rather than merely worse</strong>. If your art depends on them, find out
+early. If it does not, Godot's editor will feel like a full replacement.</p>
+
+<h2>3. The AI axis, and why it is not a gimmick</h2>
+<p class="dek">If an agent writes a meaningful share of your code, the engine's file format is a
+team-composition decision.</p>
+
+<p>An AI coding agent is useful to the degree it can close a loop by itself: read the project, change
+it, build it, run it, see what happened, and correct itself. Break that loop at any point and a human
+has to stand in the gap every iteration. It is worth scoring engines on that loop directly, because
+the differences are stark and they do not show up on any feature list.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr>
+  <th>Can an agent…</th><th class="godot">Godot 4.7</th><th class="phaser">Phaser 4</th><th class="construct">Construct 3</th>
+</tr></thead>
+<tbody>
+<tr><td><strong>1. Read</strong> the project without a GUI</td>
+  <td class="godot g">Yes — <code>.tscn</code>/<code>.gd</code> are text</td>
+  <td class="phaser g">Yes — it is source code</td>
+  <td class="construct g">Yes — <code>.c3p</code> is a ZIP of JSON</td></tr>
+<tr><td><strong>2. Write</strong> a change that still loads</td>
+  <td class="godot g">Yes</td><td class="phaser g">Yes</td>
+  <td class="construct g">Yes, with care</td></tr>
+<tr><td><strong>3. Build</strong> from one command</td>
+  <td class="godot w">Yes, but a failed run can still exit 0</td>
+  <td class="phaser g">Yes — there is no build step</td>
+  <td class="construct b">No. There is no CLI export at any tier</td></tr>
+<tr><td><strong>4. Run</strong> it headlessly</td>
+  <td class="godot w">Yes, through a test runner</td>
+  <td class="phaser g">Yes — headless browser</td>
+  <td class="construct b">Not without a human clicking</td></tr>
+<tr><td><strong>5. Observe</strong> state and pixels</td>
+  <td class="godot g">Yes</td><td class="phaser g">Yes</td>
+  <td class="construct w">Rich runtime API, but downstream of step 3</td></tr>
+<tr><td><strong>6. Self-correct</strong> without a human</td>
+  <td class="godot g">Yes</td><td class="phaser g">Yes</td><td class="construct b">No</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Construct's weakness here is specific and worth stating precisely, because it is easy to get
+wrong in both directions. <strong>Its file format is genuinely open</strong> — a ZIP of JSON that a
+script can read and rewrite, which is more than can be said for several engines that market
+themselves as developer-friendly. What it lacks is a <strong>command-line export</strong>. Every
+build of every target goes through a person clicking Export in a graphical interface, and no amount
+of money or tooling removes that. If your plan depends on an agent iterating unattended overnight,
+that single gap is the one that stops it.</p>
+
+<p>It is also worth being fair about the other direction: <strong>Godot's command-line story is
+better than Construct's and worse than its reputation.</strong> A runtime error prints to stderr and
+execution continues — the process can still exit 0. Agents must run a test framework rather than the
+bare game, because the framework supplies the exit code the engine does not.</p>
+
+<h2>4. What we measured ourselves</h2>
+<p class="dek">Rather than reason about this from documentation, we ran it.</p>
+
+<p>We took one representative slice of a real 2D game — world rotation, spawning, a behaviour-driven
+walker, a collision, an animation, and one timing-dependent action — and had an AI agent port the
+<em>same slice</em> into Godot and into Phaser, instrumented identically.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>&nbsp;</th><th class="godot">Godot 4.7.1</th><th class="phaser">Phaser 4.2.1</th></tr></thead>
+<tbody>
+<tr><td>Wall clock</td><td class="godot">33 min</td><td class="phaser">38 min</td></tr>
+<tr><td>Times it got stuck and needed a person</td><td class="godot g">0</td><td class="phaser g">0</td></tr>
+<tr><td>Things it got visibly wrong</td><td class="godot">1</td><td class="phaser">3</td></tr>
+<tr><td><strong>Things that ran fine and behaved wrong</strong></td><td class="godot b">8</td><td class="phaser b">10</td></tr>
+<tr><td>Values it had to guess</td><td class="godot">18</td><td class="phaser">16</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Neither engine blocked the port at any point.</strong> That is the good news, and it is
+the least interesting thing we found.</p>
+
+<div class="callout warn">
+<h3>The result that should change how you plan</h3>
+<p>Defects that <em>ran fine and behaved wrong</em> outnumbered visible breakage roughly four and a
+half to one. And the automated checks did not catch them: Godot's static gates — typed GDScript, the
+parse check, the linter — caught <strong>none</strong> of the eight in that category. Two
+byte-identical runs caught none either.</p>
+<p>One port produced a clean, deterministic, exit-0 run in which <strong>211 of 211 textures were
+failing to load.</strong> The simulation never reads a texture, so the trace was perfect. The only
+tell was a screenshot that was 30 KB when it should have been 375 KB.</p>
+<p style="margin-bottom:0">What actually caught defects was a number written down in advance, and a
+human reading a trace by hand.</p>
+</div>
+
+<p>The honest reading: <strong>an AI agent can build this; that does not mean it can tell you it
+worked.</strong> Cheap production does not buy cheap verification, and verification is where
+AI-assisted game work fails. Budget for the checking, not the writing.</p>
+
+<p class="disclosure">Two caveats on our own numbers, because they matter. Both ports were built by
+the same model in the same session from the same specification, so <em>their agreement is weak
+evidence</em> — where they usefully disagreed was in catching an error in our specification that we
+had missed. And "0 times stuck" partly measures the setup: there was no human available to escalate
+to. It bounds "did not get stuck." It does not demonstrate "needs no human."</p>
+
+<h2>5. Money, licensing and lock-in</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>&nbsp;</th><th class="godot">Godot</th><th class="phaser">Phaser</th><th class="construct">Construct 3</th></tr></thead>
+<tbody>
+<tr><td>Licence</td><td class="godot g">MIT</td><td class="phaser g">MIT</td><td class="construct">Proprietary, subscription</td></tr>
+<tr><td>Cost</td><td class="godot g">$0</td><td class="phaser g">$0</td>
+  <td class="construct">Personal <strong>$129.99/yr</strong>; Startup Business <strong>$168.99/seat/yr</strong></td></tr>
+<tr><td>Revenue share</td><td class="godot g">None</td><td class="phaser g">None</td><td class="construct g">None</td></tr>
+<tr><td>If you stop paying</td><td class="godot g">n/a</td><td class="phaser g">n/a</td>
+  <td class="construct w">Free tier opens and <em>previews</em> a large project, but will not edit or export it</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Two points that are routinely got wrong. First, <strong>a business of any size is not permitted
+to use a Personal licence</strong> — there is no revenue threshold, so a registered company must buy
+a Business seat even at zero revenue. The discounted Startup tier has four qualifying tests, not
+one: under $50,000 revenue or forecast revenue, under $100,000 total assets, three or fewer
+employees, and no gambling licence. Fail any of them and a seat is several hundred dollars rather
+than $168.99. Check before you budget.</p>
+
+<p>Second, <strong>Construct's free tier is more useful than people assume.</strong> It caps
+<em>editing</em> — 25 events without an account, 50 with one, and two layers — but those caps do not
+stop it from opening and previewing a project that exceeds them. A collaborator without a seat can
+still play the game. Export is the licensed step.</p>
+
+<p>On lock-in: the instinct is that the paid proprietary engine is the risky one. In practice
+Construct's format is a ZIP of readable JSON, which is more open than several free engines. If
+format risk is what worries you, the thing to check is <strong>whether the project file is text you
+can read and diff without the vendor's GUI</strong> — not the price.</p>
+
+<h2>6. Shipping</h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Target</th><th class="godot">Godot</th><th class="phaser">Phaser</th><th class="construct">Construct 3</th></tr></thead>
+<tbody>
+<tr><td>Web</td><td class="godot w">Supported; builds are large</td><td class="phaser g">Native — this is what it is</td><td class="construct g">First-class</td></tr>
+<tr><td>Desktop</td><td class="godot g">Native builds</td><td class="phaser w">Via Electron/NW.js</td><td class="construct w">Via a wrapper</td></tr>
+<tr><td>iOS / Android</td><td class="godot g">Native</td><td class="phaser w">Via Capacitor — a web view</td><td class="construct w">Via Cordova — a web view</td></tr>
+<tr><td>Console</td><td class="godot w">Via a paid porting partner</td><td class="phaser b">Impractical</td><td class="construct w">Via a porting partner</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<h3>The packaging question no engine table shows</h3>
+<p style="margin-bottom:0">On iOS, both Phaser and Construct ship inside a web view, and a web view
+runs under a memory ceiling of roughly 1.5&nbsp;GB per process that you cannot raise. Only a native
+build escapes that class. So for two of the hardest platform questions — memory headroom and audio
+behaviour — <strong>the axis that decides the outcome is how your game is packaged, not which engine
+drew it.</strong> If you are targeting mobile with a lot of art, settle this before you settle the
+engine.</p>
+</div>
+
+<h2>7. So which one</h2>
+
+<p><span class="pill construct">Construct 3</span> <strong>if a non-programmer has to be able to
+build and change the game alone.</strong> That capability is real, it is rare, and nothing else here
+substitutes for it. Accept in exchange that your build step will always have a human in it, and
+budget a seat per person who needs one.</p>
+
+<p><span class="pill phaser">Phaser 4</span> <strong>if your team is already a web team and nobody
+needs a visual editor.</strong> It has the cleanest automation story of the three, the smallest
+builds, and no new ecosystem to learn. It is the strongest choice for agent-driven development and
+the weakest for anyone who does not write code.</p>
+
+<p><span class="pill godot">Godot 4.7</span> <strong>if you want one tool for everything and your
+team is or will be technical.</strong> It is the only one of the three that is not last on either
+axis — a real editor for designers <em>and</em> a workable automation story. If you genuinely do not
+know yet, this is the sensible default, and being the popular answer does not make it the wrong one.</p>
+
+<hr>
+
+<h2>What we would want to know and do not</h2>
+<p>In the interest of not overselling any of this:</p>
+<ul>
+<li><strong>Our port test was one model, one session, two engines.</strong> It is a data point, not a
+benchmark. Run your own on a slice you care about — it takes an evening and it will tell you more
+than any comparison article, including this one.</li>
+<li><strong>We did not test Construct's runtime automation.</strong> Its documented API is genuinely
+rich — full state as JSON, canvas capture, a fixed framerate mode, a seedable RNG. Whether an agent
+can actually drive it end to end is untested, and if it works, Construct's position here improves.</li>
+<li><strong>Nothing here was measured on a phone.</strong> Memory behaviour on real mobile hardware
+is the most common way a 2D project with a lot of art fails, and it is the least documented.</li>
+</ul>
+
+<blockquote><p>The best comparison is the one you run yourself. All three of these engines will
+build your game. The question is who on your team is still able to work once you have chosen —
+and whether you will be able to tell when something is quietly wrong.</p></blockquote>
+
+<footer>
+<p><strong>Versions as tested:</strong> Godot 4.7.1-stable (released 2026-07-14) · Phaser 4.2.1
+(released 2026-07-09) · Construct 3 r466.2. Pricing and licence terms verified 2026-08-03. Engine
+comparisons age quickly — check versions and prices against the vendors before relying on any of
+this.</p>
+<p><strong>Disclosure:</strong> we are not affiliated with any of these engines, and none of them
+sponsored or reviewed this. The hands-on figures come from our own controlled test, described in
+section 4 with its limitations stated.</p>
+</footer>
+
+</div>
+</body>
+</html>
